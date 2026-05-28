@@ -1,7 +1,14 @@
 import { ENDPOINTS } from './apiConfig';
 
 const handleResponse = async (response) => {
-  const result = await response.json();
+  const text = await response.text();
+  let result;
+  
+  try {
+    result = JSON.parse(text);
+  } catch (e) {
+    throw new Error(`Некорректный ответ сервера (ошибка бэкенда): ${text.substring(0, 150)}...`);
+  }
   
   if (!result.isSuccess) {
     throw new Error(result.errorMessage || 'Что-то пошло не так');
